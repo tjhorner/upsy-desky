@@ -32,42 +32,78 @@ button:
     name: "Preset 1"
     icon: "mdi:numeric-1-box"
     on_press:
-      - output.turn_on: button_bit1
-      - output.turn_on: button_bit2
-      - delay: 1s
-      - output.turn_off: button_bit2
-      - output.turn_off: button_bit1
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_recall_preset
+                slot: 1
+          else:
+            - output.turn_on: button_bit1
+            - output.turn_on: button_bit2
+            - delay: 1s
+            - output.turn_off: button_bit2
+            - output.turn_off: button_bit1
 
   - platform: template
     id: recall_preset_2
     name: "Preset 2"
     icon: "mdi:numeric-2-box"
     on_press:
-      - output.turn_on: button_bit4
-      - delay: 100ms
-      - output.turn_off: button_bit4
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_recall_preset
+                slot: 2
+          else:
+            - output.turn_on: button_bit4
+            - delay: 100ms
+            - output.turn_off: button_bit4
 
   - platform: template
     id: recall_preset_3
     name: "Preset 3"
     icon: "mdi:numeric-3-box"
     on_press:
-      - output.turn_on: button_bit2
-      - output.turn_on: button_bit4
-      - delay: 100ms
-      - output.turn_off: button_bit4
-      - output.turn_off: button_bit2
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_recall_preset
+                slot: 3
+          else:
+            - output.turn_on: button_bit2
+            - output.turn_on: button_bit4
+            - delay: 100ms
+            - output.turn_off: button_bit4
+            - output.turn_off: button_bit2
 
   - platform: template
     id: recall_preset_4
     name: "Preset 4"
     icon: "mdi:numeric-4-box"
     on_press:
-      - output.turn_on: button_bit4
-      - output.turn_on: button_bit1
-      - delay: 100ms
-      - output.turn_off: button_bit1
-      - output.turn_off: button_bit4
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_recall_preset
+                slot: 4
+          else:
+            - output.turn_on: button_bit4
+            - output.turn_on: button_bit1
+            - delay: 100ms
+            - output.turn_off: button_bit1
+            - output.turn_off: button_bit4
 
   # Set Presets
   - platform: template
@@ -75,37 +111,151 @@ button:
     entity_category: "config"
     icon: "mdi:numeric-1-box-multiple"
     on_press:
-      - output.turn_on: button_m
-      - delay: 100ms
-      - output.turn_off: button_m
-      - button.press: recall_preset_1
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_save_preset
+                slot: 1
+          else:
+            - output.turn_on: button_m
+            - delay: 100ms
+            - output.turn_off: button_m
+            - button.press: recall_preset_1
 
   - platform: template
     name: "Set Preset 2"
     entity_category: "config"
     icon: "mdi:numeric-2-box-multiple"
     on_press:
-      - output.turn_on: button_m
-      - delay: 100ms
-      - output.turn_off: button_m
-      - button.press: recall_preset_2
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_save_preset
+                slot: 2
+          else:
+            - output.turn_on: button_m
+            - delay: 100ms
+            - output.turn_off: button_m
+            - button.press: recall_preset_2
 
   - platform: template
     name: "Set Preset 3"
     entity_category: "config"
     icon: "mdi:numeric-3-box-multiple"
     on_press:
-      - output.turn_on: button_m
-      - delay: 100ms
-      - output.turn_off: button_m
-      - button.press: recall_preset_3
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_save_preset
+                slot: 3
+          else:
+            - output.turn_on: button_m
+            - delay: 100ms
+            - output.turn_off: button_m
+            - button.press: recall_preset_3
 
   - platform: template
     name: "Set Preset 4"
     entity_category: "config"
     icon: "mdi:numeric-4-box-multiple"
     on_press:
-      - output.turn_on: button_m
-      - delay: 100ms
-      - output.turn_off: button_m
-      - button.press: recall_preset_4
+      - script.execute: refresh_preset_mode
+      - if:
+          condition:
+            lambda: "return id(preset_uplift_mode);"
+          then:
+            - script.execute:
+                id: uplift_save_preset
+                slot: 4
+          else:
+            - output.turn_on: button_m
+            - delay: 100ms
+            - output.turn_off: button_m
+            - button.press: recall_preset_4
+
+# Uplift desks: presets are handled in software instead of through the control
+# box's memory. An Uplift keypad without preset buttons can block the preset
+# signal (RJ45 pin 6), so the control box never sees emulated preset presses
+# while it is connected, and the Upsy Desky cannot tell which keypad is
+# attached. "Set Preset N" stores the current height on the Upsy Desky and
+# "Preset N" moves there using Target Desk Height, so presets work with any
+# keypad. These presets are separate from the control box's own memory slots.
+# Every other desk keeps the original button emulation above.
+globals:
+  - id: preset_uplift_mode
+    type: bool
+    initial_value: "false"
+  - id: uplift_preset_1_height
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: uplift_preset_2_height
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: uplift_preset_3_height
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: uplift_preset_4_height
+    type: float
+    restore_value: true
+    initial_value: "0"
+
+script:
+  - id: refresh_preset_mode
+    then:
+      - lambda: |-
+          // decoder_variant is protected; read it through a derived class.
+          struct Peek : standing_desk_height::StandingDeskHeightSensor {
+            static standing_desk_height::DecoderVariant variant(standing_desk_height::StandingDeskHeightSensor *s) {
+              return s->*(&Peek::decoder_variant);
+            }
+          };
+          id(preset_uplift_mode) =
+              Peek::variant(id(desk_height)) == standing_desk_height::DECODER_VARIANT_UPLIFT;
+
+  - id: uplift_save_preset
+    parameters:
+      slot: int
+    then:
+      - lambda: |-
+          float height = id(desk_height)->get_last_read();
+          if (height <= 0) {
+            ESP_LOGW("presets", "Desk height unknown; preset %d not saved", slot);
+            return;
+          }
+          float *heights[] = {&id(uplift_preset_1_height), &id(uplift_preset_2_height),
+                              &id(uplift_preset_3_height), &id(uplift_preset_4_height)};
+          *heights[slot - 1] = height;
+          ESP_LOGI("presets", "Saved preset %d at %.1f", slot, height);
+
+  - id: uplift_recall_preset
+    parameters:
+      slot: int
+    then:
+      - lambda: |-
+          float heights[] = {id(uplift_preset_1_height), id(uplift_preset_2_height),
+                             id(uplift_preset_3_height), id(uplift_preset_4_height)};
+          float target = heights[slot - 1];
+          if (target <= 0) {
+            ESP_LOGW("presets", "Preset %d has not been saved yet", slot);
+            return;
+          }
+          if (id(desk_height)->get_last_read() <= 0) {
+            ESP_LOGW("presets", "Desk height unknown; not moving to preset %d", slot);
+            return;
+          }
+          ESP_LOGI("presets", "Moving to preset %d at %.1f", slot, target);
+          auto call = id(target_desk_height).make_call();
+          call.set_value(target);
+          call.perform();
